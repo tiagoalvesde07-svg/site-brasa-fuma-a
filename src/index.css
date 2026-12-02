@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --brasa-orange: #f5821f;
+    --brasa-orange-deep: #ea580c;
+    --brasa-bg: #09090b;
+    --brasa-surface: #121215;
+    --brasa-surface-elevated: #1a1a1f;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--brasa-bg);
+    color: #f4f4f5;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Oswald', 'Inter', sans-serif;
+  }
+}
+
+/* Textura sutil de carvão e madeira queimada */
+.bg-charcoal-texture {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(245, 130, 31, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(234, 88, 12, 0.06) 0%, transparent 45%),
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 14px
+    );
+}
+
+/* Brilho quente de brasa */
+.ember-glow {
+  box-shadow: 0 0 40px -12px rgba(245, 130, 31, 0.35);
+}
+
+/* Animação sutil de fumaça */
+@keyframes smokeDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.06);
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate3d(-1%, 1%, 0) scale(1);
+    opacity: 0.16;
+  }
+}
+
+@keyframes emberFloat {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-110px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.animate-smoke {
+  animation: smokeDrift 14s ease-in-out infinite;
+}
+
+.animate-ember {
+  animation: emberFloat 6s ease-in infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-smoke,
+  .animate-ember {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Customização do Leaflet no tema escuro */
+.leaflet-container {
+  background: #121215;
+  font-family: 'Inter', sans-serif;
+}
