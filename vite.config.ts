@@ -16,7 +16,7 @@ export default defineConfig({
         'icons/icon-512.png',
       ],
       manifest: {
-        name: 'Brasa e Fumaça Burguer',
+        name: 'Brasa e Fumaça',
         short_name: 'Brasa e Fumaça',
         description:
           'Cardápio digital e pedidos online da hamburgueria artesanal Brasa e Fumaça Burguer.',
