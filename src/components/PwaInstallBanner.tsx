@@ -8,29 +8,48 @@ interface BeforeInstallPromptEvent extends Event {
 
 const DISMISS_KEY = 'brasa_pwa_install_dismissed';
 
+function markBannerHidden() {
+  try {
+    localStorage.setItem(DISMISS_KEY, '1');
+  } catch {
+    // Ignora erro de storage
+  }
+}
+
 export function PwaInstallBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
   const [dismissed, setDismissed] = useState(() => {
     try {
-      return sessionStorage.getItem(DISMISS_KEY) === '1';
+      return localStorage.getItem(DISMISS_KEY) === '1';
     } catch {
       return false;
     }
   });
 
   useEffect(() => {
+    if (dismissed) return;
+
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
 
     if (isStandalone) return;
 
-    const handler = (e: Event) => {
+    const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
-    window.addEventListener('beforeinstallprompt', handler);
+
+    const handleAppInstalled = () => {
+      markBannerHidden();
+      setDeferredPrompt(null);
+      setShowIosHint(false);
+      setDismissed(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
 
     const ua = window.navigator.userAgent.toLowerCase();
     const isIos = /iphone|ipad|ipod/.test(ua);
@@ -39,18 +58,17 @@ export function PwaInstallBanner() {
       setShowIosHint(true);
     }
 
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, [dismissed]);
 
   if (dismissed || (!deferredPrompt && !showIosHint)) return null;
 
   const handleDismiss = () => {
+    markBannerHidden();
     setDismissed(true);
-    try {
-      sessionStorage.setItem(DISMISS_KEY, '1');
-    } catch {
-      // Ignora erro de storage
-    }
   };
 
   const handleInstall = async () => {
@@ -58,7 +76,9 @@ export function PwaInstallBanner() {
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === 'accepted') {
+      markBannerHidden();
       setDeferredPrompt(null);
+      setDismissed(true);
     }
   };
 
