@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppSplashScreen } from './components/AppSplashScreen';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { CartProvider } from './context/CartContext';
 import { StoreProvider } from './context/StoreContext';
@@ -19,6 +20,7 @@ export function App() {
             <Route path="/admin/painel" element={<AdminDashboardPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <AppSplashScreen />
           <PwaInstallBanner />
         </CartProvider>
       </StoreProvider>
