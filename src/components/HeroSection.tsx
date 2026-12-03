@@ -74,7 +74,7 @@ export function HeroSection({ onStartOrder }: { onStartOrder: () => void }) {
             <BrandLogo variant="hero" />
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-white leading-[1.05]">
+          <h1 className="font-display text-[clamp(2rem,8.5vw,3.75rem)] sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-white leading-[1.05]">
             Fogo, Brasa e{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f5821f] to-amber-400">
               Sabor Artesanal

@@ -26,7 +26,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100">
+    <div className="min-h-screen overflow-x-hidden bg-[#09090b] text-zinc-100">
       <Navbar onOpenOrder={handleStartOrder} />
 
       <main>

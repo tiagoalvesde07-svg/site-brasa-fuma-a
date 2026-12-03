@@ -30,8 +30,8 @@ export function Navbar({ onOpenOrder }: { onOpenOrder: () => void }) {
           : 'bg-gradient-to-b from-black/85 via-black/50 to-transparent py-4'
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href="#inicio" aria-label="Ir para o início" className="focus:outline-none">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+        <a href="#inicio" aria-label="Ir para o início" className="min-w-0 focus:outline-none">
           <BrandLogo variant="navbar" />
         </a>
 
