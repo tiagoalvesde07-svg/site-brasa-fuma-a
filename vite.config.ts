@@ -24,7 +24,7 @@ export default defineConfig({
         background_color: '#09090b',
         display: 'standalone',
         orientation: 'portrait-primary',
-        start_url: '/',
+        start_url: '/admin',
         scope: '/',
         lang: 'pt-BR',
         icons: [
@@ -48,5 +48,15 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api/],
       },
     }),
+    {
+      name: 'restrict-manifest-to-owner-routes',
+      enforce: 'post',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          return html.replace(/<link rel="manifest"[^>]*>\s*/i, '');
+        },
+      },
+    },
   ],
 });

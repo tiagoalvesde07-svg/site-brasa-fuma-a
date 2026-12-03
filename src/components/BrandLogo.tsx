@@ -1,4 +1,4 @@
-import { useStore } from '../context/StoreContext';
+import { useStore } from '../context/storeHooks';
 
 interface BrandLogoProps {
   variant?: 'navbar' | 'hero' | 'badge';

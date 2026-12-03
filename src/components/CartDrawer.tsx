@@ -10,8 +10,8 @@ import {
   ArrowRight,
   Loader2,
 } from 'lucide-react';
-import { useCart } from '../context/CartContext';
-import { useStore } from '../context/StoreContext';
+import { useCart } from '../context/cartHooks';
+import { useStore } from '../context/storeHooks';
 import { formatCurrency } from '../lib/format';
 import { validateCouponCode } from '../services/api';
 import type { CartItem } from '../types/database';

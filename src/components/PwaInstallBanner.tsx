@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Download, Share, X } from 'lucide-react';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -7,6 +8,27 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const DISMISS_KEY = 'brasa_pwa_install_dismissed';
+const OWNER_PATHS = ['/admin', '/admin/painel', '/instalar-app'];
+
+function isOwnerRoute(pathname: string): boolean {
+  return OWNER_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
+function detectIosSafari(): boolean {
+  if (typeof window === 'undefined') return false;
+  const ua = window.navigator.userAgent.toLowerCase();
+  const isIos = /iphone|ipad|ipod/.test(ua);
+  const isSafari = /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
+  return isIos && isSafari;
+}
+
+function isRunningStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
 
 function markBannerHidden() {
   try {
@@ -17,8 +39,11 @@ function markBannerHidden() {
 }
 
 export function PwaInstallBanner() {
+  const { pathname } = useLocation();
+  const allowedRoute = isOwnerRoute(pathname);
+
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [showIosHint, setShowIosHint] = useState(false);
+  const [showIosHint, setShowIosHint] = useState(() => !isRunningStandalone() && detectIosSafari());
   const [dismissed, setDismissed] = useState(() => {
     try {
       return localStorage.getItem(DISMISS_KEY) === '1';
@@ -27,14 +52,23 @@ export function PwaInstallBanner() {
     }
   });
 
+  // Injeta o manifest apenas nas rotas exclusivas do proprietário (/admin e /instalar-app)
   useEffect(() => {
-    if (dismissed) return;
+    const existing = document.querySelector('link[rel="manifest"]');
+    if (allowedRoute) {
+      if (!existing) {
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = '/manifest.webmanifest';
+        document.head.appendChild(link);
+      }
+    } else if (existing) {
+      existing.remove();
+    }
+  }, [allowedRoute]);
 
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-
-    if (isStandalone) return;
+  useEffect(() => {
+    if (!allowedRoute || dismissed || isRunningStandalone()) return;
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
@@ -51,20 +85,15 @@ export function PwaInstallBanner() {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
 
-    const ua = window.navigator.userAgent.toLowerCase();
-    const isIos = /iphone|ipad|ipod/.test(ua);
-    const isSafari = /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
-    if (isIos && isSafari) {
-      setShowIosHint(true);
-    }
-
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
-  }, [dismissed]);
+  }, [allowedRoute, dismissed]);
 
-  if (dismissed || (!deferredPrompt && !showIosHint)) return null;
+  // Não exibe banner nas rotas públicas de clientes nem na página dedicada /instalar-app
+  if (!allowedRoute || pathname === '/instalar-app') return null;
+  if (dismissed || isRunningStandalone() || (!deferredPrompt && !showIosHint)) return null;
 
   const handleDismiss = () => {
     markBannerHidden();
@@ -100,10 +129,10 @@ export function PwaInstallBanner() {
           className="h-12 w-12 rounded-xl border border-orange-500/30 object-cover shrink-0"
         />
         <div className="flex-1 space-y-1">
-          <p className="text-sm font-bold text-white">Instalar Brasa e Fumaça</p>
+          <p className="text-sm font-bold text-white">Instalar Painel Brasa e Fumaça</p>
           {deferredPrompt ? (
             <p className="text-xs text-zinc-400">
-              Adicione à tela inicial para abrir o cardápio mais rápido.
+              Adicione à tela inicial para abrir o painel direto sem precisar de link.
             </p>
           ) : (
             <p className="text-xs text-zinc-400">

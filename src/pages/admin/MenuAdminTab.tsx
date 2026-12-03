@@ -9,7 +9,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useStore } from '../../context/StoreContext';
+import { useStore } from '../../context/storeHooks';
 import { formatCurrency, slugify } from '../../lib/format';
 import {
   deleteCategory,

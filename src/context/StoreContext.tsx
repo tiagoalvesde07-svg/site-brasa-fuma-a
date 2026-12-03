@@ -1,20 +1,9 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { PROVISIONAL_SETTINGS } from '../data/fallbackData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { fetchStoreData } from '../services/api';
 import type { Category, Product, StoreSettings } from '../types/database';
-
-interface StoreContextValue {
-  settings: StoreSettings;
-  categories: Category[];
-  products: Product[];
-  loading: boolean;
-  error: string | null;
-  isProvisional: boolean;
-  refreshStoreData: () => Promise<void>;
-}
-
-const StoreContext = createContext<StoreContextValue | undefined>(undefined);
+import { StoreContext } from './storeHooks';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<StoreSettings>(PROVISIONAL_SETTINGS);
@@ -26,8 +15,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const refreshStoreData = useCallback(async () => {
     try {
-      setError(null);
       const data = await fetchStoreData();
+      setError(null);
       setSettings(data.settings);
       setCategories(data.categories);
       setProducts(data.products);
@@ -42,8 +31,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshStoreData();
-  }, [refreshStoreData]);
+    let active = true;
+    (async () => {
+      try {
+        const data = await fetchStoreData();
+        if (!active) return;
+        setError(null);
+        setSettings(data.settings);
+        setCategories(data.categories);
+        setProducts(data.products);
+        setIsProvisional(data.isProvisional);
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : 'Erro ao carregar dados do estabelecimento.'
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Atualização em tempo real via Supabase Realtime para publicação automática
   useEffect(() => {
@@ -93,10 +103,4 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       {children}
     </StoreContext.Provider>
   );
-}
-
-export function useStore() {
-  const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error('useStore deve ser usado dentro de StoreProvider.');
-  return ctx;
 }

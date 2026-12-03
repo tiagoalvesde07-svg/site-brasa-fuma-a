@@ -1,5 +1,5 @@
 import { Flame, Sparkles, Tag, Trophy } from 'lucide-react';
-import { useStore } from '../context/StoreContext';
+import { useStore } from '../context/storeHooks';
 import type { Product } from '../types/database';
 import { ProductCard } from './ProductCard';
 

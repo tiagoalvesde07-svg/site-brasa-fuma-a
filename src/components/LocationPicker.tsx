@@ -50,6 +50,13 @@ export function LocationPicker({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+  const addressTextRef = useRef(addressText);
+  const onLocationChangeRef = useRef(onLocationChange);
+
+  useEffect(() => {
+    addressTextRef.current = addressText;
+    onLocationChangeRef.current = onLocationChange;
+  }, [addressText, onLocationChange]);
 
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
@@ -73,8 +80,8 @@ export function LocationPicker({
       marker.on('dragend', async () => {
         const pos = marker.getLatLng();
         const resolved = await reverseGeocode(pos.lat, pos.lng);
-        onLocationChange({
-          addressText: resolved || addressText,
+        onLocationChangeRef.current({
+          addressText: resolved || addressTextRef.current,
           lat: pos.lat,
           lng: pos.lng,
         });
@@ -83,8 +90,8 @@ export function LocationPicker({
       map.on('click', async (e: L.LeafletMouseEvent) => {
         marker.setLatLng(e.latlng);
         const resolved = await reverseGeocode(e.latlng.lat, e.latlng.lng);
-        onLocationChange({
-          addressText: resolved || addressText,
+        onLocationChangeRef.current({
+          addressText: resolved || addressTextRef.current,
           lat: e.latlng.lat,
           lng: e.latlng.lng,
         });

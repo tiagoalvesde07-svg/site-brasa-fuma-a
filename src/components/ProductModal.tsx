@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, Minus, Plus, X } from 'lucide-react';
 import { formatCurrency } from '../lib/format';
 import type { Product, ProductOption, SelectedCustomization } from '../types/database';
@@ -18,6 +18,28 @@ interface ProductModalProps {
   }) => void;
 }
 
+function getInitialCustomizations(
+  product: Product,
+  initialCustomizations: SelectedCustomization[]
+): SelectedCustomization[] {
+  if (initialCustomizations.length > 0) return initialCustomizations;
+  const defaults: SelectedCustomization[] = [];
+  const seenRequiredGroups = new Set<string>();
+  (product.options ?? []).forEach((opt) => {
+    if (opt.is_required && !seenRequiredGroups.has(opt.group_name)) {
+      seenRequiredGroups.add(opt.group_name);
+      defaults.push({
+        optionId: opt.id,
+        groupName: opt.group_name,
+        optionType: opt.option_type,
+        name: opt.name,
+        priceDelta: opt.price_delta,
+      });
+    }
+  });
+  return defaults;
+}
+
 export function ProductModal({
   product,
   initialQuantity = 1,
@@ -27,41 +49,46 @@ export function ProductModal({
   onClose,
   onConfirm,
 }: ProductModalProps) {
+  if (!product) return null;
+
+  return (
+    <ProductModalContent
+      key={product.id}
+      product={product}
+      initialQuantity={initialQuantity}
+      initialCustomizations={initialCustomizations}
+      initialNotes={initialNotes}
+      submitLabel={submitLabel}
+      onClose={onClose}
+      onConfirm={onConfirm}
+    />
+  );
+}
+
+function ProductModalContent({
+  product,
+  initialQuantity,
+  initialCustomizations,
+  initialNotes,
+  submitLabel,
+  onClose,
+  onConfirm,
+}: Omit<ProductModalProps, 'product'> & {
+  product: Product;
+  initialQuantity: number;
+  initialCustomizations: SelectedCustomization[];
+  initialNotes: string;
+  submitLabel: string;
+}) {
   const [quantity, setQuantity] = useState(initialQuantity);
-  const [selectedOptions, setSelectedOptions] = useState<SelectedCustomization[]>(initialCustomizations);
+  const [selectedOptions, setSelectedOptions] = useState<SelectedCustomization[]>(() =>
+    getInitialCustomizations(product, initialCustomizations)
+  );
   const [notes, setNotes] = useState(initialNotes);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!product) return;
-    setQuantity(initialQuantity);
-    setNotes(initialNotes);
-    setValidationError(null);
-
-    if (initialCustomizations.length > 0) {
-      setSelectedOptions(initialCustomizations);
-    } else {
-      // Pré-seleciona primeira opção de grupos obrigatórios se existir
-      const defaults: SelectedCustomization[] = [];
-      const seenRequiredGroups = new Set<string>();
-      (product.options ?? []).forEach((opt) => {
-        if (opt.is_required && !seenRequiredGroups.has(opt.group_name)) {
-          seenRequiredGroups.add(opt.group_name);
-          defaults.push({
-            optionId: opt.id,
-            groupName: opt.group_name,
-            optionType: opt.option_type,
-            name: opt.name,
-            priceDelta: opt.price_delta,
-          });
-        }
-      });
-      setSelectedOptions(defaults);
-    }
-  }, [product, initialQuantity, initialCustomizations, initialNotes]);
-
   const groupedOptions = useMemo(() => {
-    if (!product?.options?.length) return [];
+    if (!product.options?.length) return [];
     const map = new Map<string, ProductOption[]>();
     product.options.forEach((opt) => {
       const list = map.get(opt.group_name) ?? [];
@@ -75,8 +102,6 @@ export function ProductModal({
       maxSelect: Math.max(...options.map((o) => o.max_select || 1)),
     }));
   }, [product]);
-
-  if (!product) return null;
 
   const basePrice =
     product.promo_price != null && product.promo_price > 0 && product.promo_price < product.price

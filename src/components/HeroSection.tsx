@@ -1,5 +1,5 @@
 import { ArrowDown, Flame, AlertTriangle } from 'lucide-react';
-import { useStore } from '../context/StoreContext';
+import { useStore } from '../context/storeHooks';
 import { BrandLogo } from './BrandLogo';
 
 const EMBER_PARTICLES = [

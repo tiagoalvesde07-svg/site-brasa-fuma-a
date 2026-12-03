@@ -10,9 +10,12 @@ import {
   X,
   Lock,
 } from 'lucide-react';
-import { useStore } from '../context/StoreContext';
-import { buildWhatsAppLink, formatCurrency } from '../lib/format';
+import { useStore } from '../context/storeHooks';
+import { buildWhatsAppLink, formatCurrency, resolveWhatsAppNumber } from '../lib/format';
 import { BrandLogo } from './BrandLogo';
+import { WhatsAppIcon } from './WhatsAppIcon';
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export function InfoSections() {
   const { settings } = useStore();
@@ -28,16 +31,17 @@ export function InfoSections() {
     .filter(Boolean)
     .join(', ');
 
-  const whatsappGeneralLink = buildWhatsAppLink(
-    settings.whatsapp_number,
-    `Olá! Gostaria de falar com a ${settings.business_name} ${settings.subtitle}.`
+  const whatsappNumber = resolveWhatsAppNumber(settings.whatsapp_number);
+  const whatsappOrderLink = buildWhatsAppLink(
+    whatsappNumber,
+    'Olá! Vim pelo site e gostaria de fazer um pedido.'
   );
   const whatsappDoubtLink = buildWhatsAppLink(
-    settings.whatsapp_number,
+    whatsappNumber,
     `Olá! Tenho uma dúvida sobre o cardápio da ${settings.business_name}.`
   );
   const whatsappDeliveryLink = buildWhatsAppLink(
-    settings.whatsapp_number,
+    whatsappNumber,
     `Olá! Gostaria de falar sobre uma entrega da ${settings.business_name}.`
   );
 
@@ -143,41 +147,50 @@ export function InfoSections() {
           </div>
 
           {/* Canal WhatsApp */}
-          <div className="mt-8 rounded-2xl border border-orange-500/30 bg-gradient-to-r from-[#141418] via-[#17120e] to-[#141418] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="mt-8 rounded-2xl border border-emerald-500/25 bg-gradient-to-r from-[#141418] via-[#0f1a14] to-[#141418] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-xl">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#f5821f]">
-                <MessageCircle className="h-4 w-4" />
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#25D366]">
+                <WhatsAppIcon className="h-4 w-4" />
                 Atendimento Direto
               </div>
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                Fale com a {settings.business_name} pelo WhatsApp
+                Converse conosco pelo WhatsApp
               </h3>
               <p className="text-sm text-zinc-400">
-                {settings.whatsapp_number
-                  ? 'Escolha um dos atalhos ao lado para iniciar uma conversa oficial no WhatsApp.'
-                  : 'Número de WhatsApp ainda não configurado no painel administrativo.'}
+                {whatsappNumber
+                  ? 'Clique no botão para iniciar uma conversa direta com a nossa equipe.'
+                  : 'Número de WhatsApp ainda não configurado. Cadastre em Configurações no Painel Administrativo ou em VITE_WHATSAPP_NUMBER.'}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              {whatsappGeneralLink && (
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+              {whatsappOrderLink ? (
                 <a
-                  href={whatsappGeneralLink}
+                  href={whatsappOrderLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-500"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#25D366] px-6 py-3.5 text-sm sm:text-base font-bold text-zinc-950 shadow-lg shadow-[#25D366]/20 transition-all hover:bg-[#1ebe5d] hover:shadow-[#25D366]/30 active:scale-[0.98]"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  Falar com a Brasa e Fumaça
+                  <WhatsAppIcon className="h-5 w-5 shrink-0" />
+                  Pedir pelo WhatsApp
                 </a>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-500 cursor-not-allowed"
+                >
+                  <WhatsAppIcon className="h-5 w-5 shrink-0 opacity-50" />
+                  WhatsApp não configurado
+                </span>
               )}
               {whatsappDoubtLink && (
                 <a
                   href={whatsappDoubtLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm font-semibold text-zinc-200 transition hover:border-emerald-500/50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/90 px-4 py-3.5 text-sm font-semibold text-zinc-200 transition hover:border-[#25D366]/60 hover:text-white"
                 >
+                  <MessageCircle className="h-4 w-4 text-[#25D366]" />
                   Tenho uma dúvida
                 </a>
               )}
@@ -186,8 +199,9 @@ export function InfoSections() {
                   href={whatsappDeliveryLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm font-semibold text-zinc-200 transition hover:border-emerald-500/50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/90 px-4 py-3.5 text-sm font-semibold text-zinc-200 transition hover:border-[#25D366]/60 hover:text-white"
                 >
+                  <Truck className="h-4 w-4 text-[#25D366]" />
                   Falar sobre entrega
                 </a>
               )}
@@ -218,7 +232,7 @@ export function InfoSections() {
               Painel Administrativo
             </Link>
             <span>
-              © {new Date().getFullYear()} {settings.business_name} {settings.subtitle}
+              © {CURRENT_YEAR} {settings.business_name} {settings.subtitle}
             </span>
           </div>
         </div>

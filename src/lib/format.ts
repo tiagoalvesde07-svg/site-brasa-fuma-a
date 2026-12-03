@@ -16,6 +16,9 @@ export function slugify(text: string): string {
     .replace(/(^-|-$)+/g, '');
 }
 
+export const FALLBACK_WHATSAPP_NUMBER =
+  (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined)?.trim() || '';
+
 export function sanitizeWhatsAppNumber(raw: string): string {
   const digits = raw.replace(/\D/g, '');
   if (!digits) return '';
@@ -24,6 +27,11 @@ export function sanitizeWhatsAppNumber(raw: string): string {
     return `55${digits}`;
   }
   return digits;
+}
+
+/** Resolve o número oficial do WhatsApp priorizando o painel administrativo e usando .env como fallback. */
+export function resolveWhatsAppNumber(settingsNumber?: string | null): string {
+  return sanitizeWhatsAppNumber(settingsNumber?.trim() || FALLBACK_WHATSAPP_NUMBER);
 }
 
 export function buildWhatsAppLink(phoneNumber: string, message: string): string {

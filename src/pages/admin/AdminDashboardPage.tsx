@@ -57,8 +57,30 @@ export function AdminDashboardPage() {
       setCheckingAuth(false);
       await loadOrders();
     })();
+
+    const authSubscription = supabase?.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      if (event === 'SIGNED_OUT' || !session) {
+        setProfile(null);
+        navigate('/admin', { replace: true });
+        return;
+      }
+      if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        getCurrentAdminProfile().then((p) => {
+          if (!mounted) return;
+          if (!p) {
+            setProfile(null);
+            navigate('/admin', { replace: true });
+          } else {
+            setProfile(p);
+          }
+        });
+      }
+    });
+
     return () => {
       mounted = false;
+      authSubscription?.data.subscription.unsubscribe();
     };
   }, [navigate, loadOrders]);
 
@@ -91,6 +113,7 @@ export function AdminDashboardPage() {
   }, [profile, loadOrders]);
 
   const handleLogout = async () => {
+    setProfile(null);
     await signOutAdmin();
     navigate('/admin', { replace: true });
   };

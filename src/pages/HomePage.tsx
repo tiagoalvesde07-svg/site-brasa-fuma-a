@@ -7,7 +7,7 @@ import { MenuSection } from '../components/MenuSection';
 import { Navbar } from '../components/Navbar';
 import { ProductModal } from '../components/ProductModal';
 import { ShowcaseSections } from '../components/ShowcaseSections';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/cartHooks';
 import type { CartItem, Product } from '../types/database';
 
 export function HomePage() {

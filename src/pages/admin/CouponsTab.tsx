@@ -17,7 +17,14 @@ export function CouponsTab() {
   };
 
   useEffect(() => {
-    load();
+    let active = true;
+    (async () => {
+      const data = await fetchCouponsAdmin();
+      if (active) setCoupons(data);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleCreate = async (e: React.FormEvent) => {

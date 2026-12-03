@@ -8,13 +8,14 @@ import {
   X,
   AlertCircle,
 } from 'lucide-react';
-import { useCart } from '../context/CartContext';
-import { useStore } from '../context/StoreContext';
+import { useCart } from '../context/cartHooks';
+import { useStore } from '../context/storeHooks';
 import {
   buildOrderWhatsAppMessage,
   buildWhatsAppLink,
   formatCurrency,
   PAYMENT_LABELS,
+  resolveWhatsAppNumber,
 } from '../lib/format';
 import { submitPublicOrder } from '../services/api';
 import type { CartItem, DeliveryMode, PaymentMethod } from '../types/database';
@@ -189,10 +190,11 @@ export function CheckoutModal({ isOpen, onClose }: CheckoutModalProps) {
     onClose();
   };
 
+  const effectiveWhatsApp = resolveWhatsAppNumber(settings.whatsapp_number);
   const whatsappOrderUrl =
-    confirmedOrder && settings.whatsapp_number
+    confirmedOrder && effectiveWhatsApp
       ? buildWhatsAppLink(
-          settings.whatsapp_number,
+          effectiveWhatsApp,
           buildOrderWhatsAppMessage(confirmedOrder)
         )
       : '';

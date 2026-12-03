@@ -227,8 +227,14 @@ export async function signOutAdmin() {
 
 export async function getCurrentAdminProfile(): Promise<AdminProfile | null> {
   if (!isSupabaseConfigured || !supabase) return null;
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) return null;
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) return null;
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user) {
+    await supabase.auth.signOut();
+    return null;
+  }
 
   const { data, error } = await supabase
     .from('admin_profiles')
@@ -237,7 +243,10 @@ export async function getCurrentAdminProfile(): Promise<AdminProfile | null> {
     .eq('active', true)
     .maybeSingle();
 
-  if (error || !data) return null;
+  if (error || !data) {
+    await supabase.auth.signOut();
+    return null;
+  }
   return data as AdminProfile;
 }
 

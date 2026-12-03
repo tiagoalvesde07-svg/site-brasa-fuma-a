@@ -1,16 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Loader2, Lock } from 'lucide-react';
 import { BrandLogo } from '../../components/BrandLogo';
-import { isSupabaseConfigured } from '../../lib/supabase';
-import { signInAdmin } from '../../services/api';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { getCurrentAdminProfile, signInAdmin } from '../../services/api';
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(isSupabaseConfigured);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    let mounted = true;
+
+    (async () => {
+      const profile = await getCurrentAdminProfile();
+      if (!mounted) return;
+      if (profile) {
+        navigate('/admin/painel', { replace: true });
+        return;
+      }
+      setCheckingSession(false);
+    })();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      if (event === 'SIGNED_IN' && session) {
+        getCurrentAdminProfile().then((profile) => {
+          if (mounted && profile) {
+            navigate('/admin/painel', { replace: true });
+          }
+        });
+      }
+    });
+
+    return () => {
+      mounted = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,6 +58,15 @@ export function AdminLoginPage() {
       setLoading(false);
     }
   };
+
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen bg-charcoal-texture flex flex-col items-center justify-center gap-3 px-4">
+        <Loader2 className="h-8 w-8 animate-spin text-[#f5821f]" />
+        <p className="text-xs font-medium text-zinc-400">Verificando sessão...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-charcoal-texture flex flex-col items-center justify-center px-4 py-12">

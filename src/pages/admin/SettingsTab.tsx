@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Loader2, Save, Upload } from 'lucide-react';
-import { useStore } from '../../context/StoreContext';
+import { useStore } from '../../context/storeHooks';
 import { PAYMENT_LABELS } from '../../lib/format';
 import { updateStoreSettings, uploadImageToStorage } from '../../services/api';
 import type { PaymentMethod, StoreSettings } from '../../types/database';

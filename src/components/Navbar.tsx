@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, ShoppingBag, X, Flame } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/cartHooks';
 import { BrandLogo } from './BrandLogo';
 
 const NAV_LINKS = [
